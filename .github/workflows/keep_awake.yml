@@ -1,0 +1,23 @@
+name: Keep Spaces Awake
+on:
+  schedule:
+    - cron: "0 0 * * *" # Runs daily
+  workflow_dispatch:
+
+jobs:
+  ping-spaces:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: '16'
+      - name: Install and Run Agent
+        run: |
+          npm install -g agent-browser
+          agent-browser install --with-deps
+          IFS=',' read -ra ADDR <<< "${{ secrets.SPACE_URLS }}"
+          for url in "${ADDR[@]}"; do
+            agent-browser open "$url"
+            sleep 10
+          done
