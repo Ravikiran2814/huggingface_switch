@@ -1,23 +1,28 @@
 name: Keep Spaces Awake
+
 on:
   schedule:
-    - cron: "0 0 * * *" # Runs daily
-  workflow_dispatch:
+    - cron: "0 */12 * * *" # Runs every 12 hours (Hugging Face sleeps after 48h)
+  workflow_dispatch:      # Allows you to run it manually for testing
 
 jobs:
   ping-spaces:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
       - name: Setup Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: '16'
+          node-version: '20'
+
       - name: Open Multiple Spaces
         run: |
           npm install -g agent-browser
+          # Separates your secret by comma and loops through each URL
           IFS=',' read -ra ADDR <<< "${{ secrets.SPACE_URLS }}"
           for i in "${ADDR[@]}"; do
-            agent-browser open "$i"
-            echo "Pinged: $i"
+            echo "Attempting to wake: $i"
+            agent-browser open "$i" || echo "Warning: Could not reach $i"
           done
-
