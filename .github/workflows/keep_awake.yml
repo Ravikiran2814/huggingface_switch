@@ -12,12 +12,12 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: '16'
-      - name: Install and Run Agent
+      - name: Open Multiple Spaces
         run: |
           npm install -g agent-browser
-          agent-browser install --with-deps
           IFS=',' read -ra ADDR <<< "${{ secrets.SPACE_URLS }}"
-          for url in "${ADDR[@]}"; do
-            agent-browser open "$url"
-            sleep 10
+          for i in "${ADDR[@]}"; do
+            agent-browser open "$i"
+            echo "Pinged: $i"
           done
+
